@@ -6,6 +6,22 @@ export const useStore = create((set) => ({
   isSidebarOpen: true,
   toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
 
+  themeColor: "0.627 0.135 192.312",
+  setThemeColor: (color) => {
+    document.documentElement.style.setProperty("--primary", `oklch(${color})`);
+    document.documentElement.style.setProperty("--ring", `oklch(${color})`);
+    localStorage.setItem("theme-color", color);
+    set({ themeColor: color });
+  },
+  initTheme: () => {
+    const savedColor = localStorage.getItem("theme-color");
+    if (savedColor) {
+      document.documentElement.style.setProperty("--primary", `oklch(${savedColor})`);
+      document.documentElement.style.setProperty("--ring", `oklch(${savedColor})`);
+      set({ themeColor: savedColor });
+    }
+  },
+
   skills: [],
   isLoading: false,
 

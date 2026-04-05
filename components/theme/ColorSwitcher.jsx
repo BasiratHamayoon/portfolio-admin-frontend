@@ -1,38 +1,23 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useStore } from "@/store/useStore";
 
-// 100% updated palette: Orange and Teal replaced Blue and Red(Rose)!
-const colors = [
-  { name: "Teal", value: "0.627 0.135 192.312" },   // Beautiful modern Teal
-  { name: "Orange", value: "0.646 0.222 41.116" },  // Vibrant vibrant Orange
-  { name: "Purple", value: "0.584 0.233 301.442" }, // Sleek Purple
-  { name: "Emerald", value: "0.622 0.165 150.364" },// Fresh Emerald Green
+export const colors = [
+  { name: "Teal", value: "0.627 0.135 192.312", hex: "#14b8a6" },
+  { name: "Orange", value: "0.646 0.222 41.116", hex: "#f97316" },
+  { name: "Purple", value: "0.584 0.233 301.442", hex: "#a855f7" },
+  { name: "Emerald", value: "0.622 0.165 150.364", hex: "#10b981" },
 ];
 
 export function ColorSwitcher() {
   const [mounted, setMounted] = useState(false);
-  const [activeColor, setActiveColor] = useState(colors[0].value);
+  const { themeColor, setThemeColor, initTheme } = useStore();
 
-  // Load saved color on page refresh
   useEffect(() => {
     setMounted(true);
-    const savedColor = localStorage.getItem("theme-color");
-    if (savedColor) {
-      setActiveColor(savedColor);
-      document.documentElement.style.setProperty("--primary", `oklch(${savedColor})`);
-      document.documentElement.style.setProperty("--ring", `oklch(${savedColor})`);
-    }
-  }, []);
+    initTheme();
+  }, [initTheme]);
 
-  const changeColor = (colorValue) => {
-    setActiveColor(colorValue);
-    document.documentElement.style.setProperty("--primary", `oklch(${colorValue})`);
-    document.documentElement.style.setProperty("--ring", `oklch(${colorValue})`);
-    // Save to local storage so it remembers after refresh!
-    localStorage.setItem("theme-color", colorValue);
-  };
-
-  // Prevents hydration mismatch on refresh
   if (!mounted) return null; 
 
   return (
@@ -40,11 +25,11 @@ export function ColorSwitcher() {
       {colors.map((c) => (
         <button
           key={c.name}
-          onClick={() => changeColor(c.value)}
+          onClick={() => setThemeColor(c.value)}
           className={`w-6 h-6 rounded-full border-2 shadow-sm transition-all duration-200 cursor-pointer ${
-            activeColor === c.value ? "scale-125 border-foreground" : "border-transparent hover:scale-110"
+            themeColor === c.value ? "scale-125 border-foreground" : "border-transparent hover:scale-110"
           }`}
-          style={{ backgroundColor: `oklch(${c.value})` }}
+          style={{ backgroundColor: c.hex }}
           title={c.name}
         />
       ))}

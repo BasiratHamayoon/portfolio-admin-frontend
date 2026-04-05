@@ -38,56 +38,56 @@ export function SecurityTab() {
   };
 
   return (
-    <div className="animate-in fade-in zoom-in-95 duration-300 flex flex-col items-center w-full max-w-xs">
+    <div className="animate-in fade-in zoom-in-95 duration-300 flex flex-col items-center w-full max-w-sm">
       
-      <form onSubmit={handlePasswordChange} className="w-full space-y-4">
-        <div className="space-y-1.5">
-          <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Current Password</Label>
+      <form onSubmit={handlePasswordChange} className="w-full space-y-5">
+        <div className="space-y-2">
+          <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider pl-1">Current Password</Label>
           <div className="relative">
-            <KeyRound className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+            <KeyRound className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
             <Input 
               type="password" 
               required 
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="h-9 pl-9 text-xs bg-transparent transition-colors"
+              className="h-10 pl-10 text-sm bg-transparent transition-colors"
               placeholder="Enter current password"
             />
           </div>
         </div>
 
-        <div className="space-y-1.5">
-          <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">New Password</Label>
+        <div className="space-y-2">
+          <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider pl-1">New Password</Label>
           <div className="relative">
-            <Shield className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+            <Shield className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
             <Input 
               type="password" 
               required 
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="h-9 pl-9 text-xs bg-transparent transition-colors"
+              className="h-10 pl-10 text-sm bg-transparent transition-colors"
               placeholder="Enter new password"
             />
           </div>
         </div>
 
-        <div className="space-y-1.5">
-          <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Confirm Password</Label>
+        <div className="space-y-2">
+          <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider pl-1">Confirm Password</Label>
           <div className="relative">
-            <Shield className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+            <Shield className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
             <Input 
               type="password" 
               required 
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="h-9 pl-9 text-xs bg-transparent transition-colors"
+              className="h-10 pl-10 text-sm bg-transparent transition-colors"
               placeholder="Confirm new password"
             />
           </div>
         </div>
 
-        <Button type="submit" disabled={loading} className="w-full h-9 text-xs font-bold rounded-md mt-2 cursor-pointer shadow-sm">
-          {loading ? <><Loader2 className="mr-2 h-3 w-3 animate-spin" /> Updating...</> : "Update Password"}
+        <Button type="submit" disabled={loading} className="w-full h-10 text-sm font-bold rounded-md mt-3 cursor-pointer shadow-sm">
+          {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Updating...</> : "Update Password"}
         </Button>
       </form>
     </div>
