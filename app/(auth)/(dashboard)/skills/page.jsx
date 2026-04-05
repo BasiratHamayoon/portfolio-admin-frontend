@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SkillModal } from "@/components/modals/SkillModal";
+import { ConfirmationModal } from "@/components/modals/ConfirmationModal";
 import { SkillsFilter } from "@/components/filters/SkillsFilter";
 import { SkillsPagination } from "@/components/pagination/SkillsPagination";
 import { Trash2, Plus, Code2, MonitorPlay, Server } from "lucide-react";
@@ -13,8 +14,10 @@ import { toast } from "sonner";
 export default function SkillsPage() {
   const { skills, fetchSkills, deleteSkill, isLoading } = useStore();
   const [isModalOpen, setModalOpen] = useState(false);
+  
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [skillToDelete, setSkillToDelete] = useState(null);
 
-  // --- FILTER & PAGINATION STATE ---
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
@@ -24,30 +27,31 @@ export default function SkillsPage() {
     fetchSkills();
   }, [fetchSkills]);
 
-  const handleDelete = async (id, name) => {
-    if (confirm(`Are you sure you want to delete ${name}?`)) {
-      try {
-        await deleteSkill(id);
-        toast.error(`${name} has been removed.`);
-      } catch (error) {
-        toast.error("Failed to delete skill.");
-      }
+  const handleDeleteClick = (id, name) => {
+    setSkillToDelete({ id, name });
+    setIsDeleteModalOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!skillToDelete) return;
+    try {
+      await deleteSkill(skillToDelete.id);
+      toast.success(`${skillToDelete.name} has been removed.`);
+      setIsDeleteModalOpen(false);
+      setSkillToDelete(null);
+    } catch (error) {
+      toast.error("Failed to delete skill.");
     }
   };
 
-  // --- DERIVED DATA (Stats, Categories, Filtering, Pagination) ---
-  
-  // 1. Get unique categories for dropdown
   const uniqueCategories = useMemo(() => {
     return [...new Set(skills.map(s => s.category))];
   }, [skills]);
 
-  // 2. Calculate Stats
   const totalSkills = skills.length;
   const frontendSkills = skills.filter(s => s.category.toLowerCase().includes("front")).length;
   const backendSkills = skills.filter(s => s.category.toLowerCase().includes("back") || s.category.toLowerCase().includes("database")).length;
 
-  // 3. Filter Skills based on Search and Category
   const filteredSkills = useMemo(() => {
     return skills.filter(skill => {
       const matchesSearch = skill.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -56,22 +60,19 @@ export default function SkillsPage() {
     });
   }, [skills, searchTerm, filterCategory]);
 
-  // 4. Paginate the filtered skills
   const totalPages = Math.ceil(filteredSkills.length / itemsPerPage);
   const paginatedSkills = filteredSkills.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
 
-  // Reset to page 1 if user types in search or changes filter
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, filterCategory]);
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 relative">
       
-      {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Skills Directory</h1>
@@ -82,7 +83,6 @@ export default function SkillsPage() {
         </Button>
       </div>
 
-      {/* STATS CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
         <Card className="bg-card/50 border-primary/20 shadow-sm">
           <CardContent className="p-6 flex items-center gap-4">
@@ -113,7 +113,6 @@ export default function SkillsPage() {
         </Card>
       </div>
 
-      {/* SEARCH & FILTER BAR */}
       <SkillsFilter 
         searchTerm={searchTerm} 
         setSearchTerm={setSearchTerm} 
@@ -122,7 +121,6 @@ export default function SkillsPage() {
         categories={uniqueCategories} 
       />
 
-      {/* GRID DATA */}
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -130,11 +128,11 @@ export default function SkillsPage() {
           ))}
         </div>
       ) : paginatedSkills.length === 0 ? (
-        <div className="text-center py-16 bg-card/50 border border-dashed rounded-xl">
+        <div className="text-center py-16 bg-card/50 border border-dashed rounded-xl mt-6">
           <p className="text-muted-foreground">No skills found matching your criteria.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-6">
           {paginatedSkills.map((skill) => (
             <Card key={skill._id} className="group relative overflow-hidden border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-md hover:shadow-primary/5">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -146,7 +144,7 @@ export default function SkillsPage() {
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  onClick={() => handleDelete(skill._id, skill.name)} 
+                  onClick={() => handleDeleteClick(skill._id, skill.name)} 
                   className="text-destructive opacity-0 group-hover:opacity-100 transition-all cursor-pointer hover:bg-destructive/10 hover:scale-110"
                 >
                   <Trash2 className="h-5 w-5" />
@@ -157,14 +155,23 @@ export default function SkillsPage() {
         </div>
       )}
 
-      {/* PAGINATION */}
-      <SkillsPagination 
-        currentPage={currentPage} 
-        totalPages={totalPages} 
-        setCurrentPage={setCurrentPage} 
-      />
+      <div className="mt-6">
+        <SkillsPagination 
+          currentPage={currentPage} 
+          totalPages={totalPages} 
+          setCurrentPage={setCurrentPage} 
+        />
+      </div>
 
       <SkillModal isOpen={isModalOpen} onClose={() => setModalOpen(false)} />
+
+      <ConfirmationModal 
+        isOpen={isDeleteModalOpen} 
+        onClose={() => setIsDeleteModalOpen(false)} 
+        onConfirm={confirmDelete} 
+        title="Delete Skill"
+        message={`Are you sure you want to remove ${skillToDelete?.name} from your skills? This action cannot be undone.`}
+      />
     </div>
   );
 }

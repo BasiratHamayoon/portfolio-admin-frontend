@@ -3,19 +3,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/store/useStore";
-import { LayoutDashboard, Code2, Briefcase, Award, FileText, Mail, Settings } from "lucide-react";
+import { LayoutDashboard, Code2, Briefcase, Award, FileText, Mail, Settings, Globe, Building2 } from "lucide-react";
 
 export function Sidebar() {
   const pathname = usePathname();
-  
-  // THE FIX: Extract the exact state directly to force a re-render!
   const isSidebarOpen = useStore((state) => state.isSidebarOpen);
 
   const links = [
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
+    { name: "Experience", href: "/experience", icon: Building2 },
     { name: "Skills", href: "/skills", icon: Code2 },
     { name: "Projects", href: "/projects", icon: Briefcase },
     { name: "Certificates", href: "/certificates", icon: Award },
+    { name: "Languages", href: "/languages", icon: Globe },
     { name: "Resume / CV", href: "/cv", icon: FileText },
     { name: "Messages", href: "/contact", icon: Mail },
     { name: "Settings", href: "/settings", icon: Settings },
@@ -23,7 +23,7 @@ export function Sidebar() {
 
   return (
     <aside 
-      className={`border-r bg-card hidden md:flex flex-col h-full shadow-sm z-10 transition-all duration-300 ease-in-out ${
+      className={`border-r bg-card hidden lg:flex flex-col h-full shadow-sm z-10 transition-all duration-300 ease-in-out ${
         isSidebarOpen ? "w-64 min-w-[16rem]" : "w-20 min-w-[5rem]"
       }`}
     >
